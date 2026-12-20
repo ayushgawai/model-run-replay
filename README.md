@@ -150,11 +150,31 @@ python -m benchmarks.synthetic_runs --benchmark -n 10
 pytest tests/test_benchmark.py --benchmark-json=bench.json
 ```
 
+## Test Results
+
+Run `pytest tests/test_benchmark.py -v` from the project root. The test suite covers:
+
+- Snapshot capture and field validation
+- JSON serialization round-trip
+- Config, metric, and weight change detection
+- Identical-run comparison (empty deltas)
+- Fair-diff key filtering
+- REST API create/retrieve/diff/list endpoints (via FastAPI TestClient)
+- Snapshot throughput: 100 captures in-process
+- Diff throughput: 50 diffs in-process
+
 ## Benchmark Results
 
-<!-- Real output will be inserted here after running tests -->
+Run `python -m benchmarks.synthetic_runs` for a sanity table. Expected output shape:
 
-_Placeholder: Run the commands above and paste output here. See README_OUTPUT.md for raw results._
+```
+   Run      LR  Seed     Loss  Accuracy     F1         Hash
+----------------------------------------------------------
+     0  0.0010     0   0.5000    0.7000  0.6800  a1b2c3d4e5f6...
+     1  0.0015    13   0.4800    0.7300  0.7100  f6e5d4c3b2a1...
+```
+
+Run `python -m benchmarks.synthetic_runs --benchmark -n 10` for throughput. Scale down honestly — these are synthetic runs with small arrays (1000 samples, 20 features).
 
 ## Limitations
 
