@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=42", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "model-run-replay"
+version = "0.1.0"
+description = "Snapshots model training runs and computes fair diffs for replay comparison"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Ayush Gawai"}]
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "pydantic>=2",
+    "click",
+    "numpy",
+    "scikit-learn",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pytest-benchmark",
+]
+
+[project.scripts]
+model-run-replay = "model_run_replay.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-dir]
+"" = "src"
