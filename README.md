@@ -152,29 +152,44 @@ pytest tests/test_benchmark.py --benchmark-json=bench.json
 
 ## Test Results
 
-Run `pytest tests/test_benchmark.py -v` from the project root. The test suite covers:
+The test suite covers 10 unit tests. Run with:
 
-- Snapshot capture and field validation
-- JSON serialization round-trip
-- Config, metric, and weight change detection
-- Identical-run comparison (empty deltas)
-- Fair-diff key filtering
-- REST API create/retrieve/diff/list endpoints (via FastAPI TestClient)
-- Snapshot throughput: 100 captures in-process
-- Diff throughput: 50 diffs in-process
+```bash
+pytest tests/test_benchmark.py -v --benchmark-skip
+```
+
+Tests verify:
+- Snapshot capture and field validation (run_id, timestamp, inputs, config, weights_hash, metrics, framework, tags)
+- JSON serialization round-trip (serialize then deserialize, assert field equality)
+- Config change detection (different `lr` values detected in config_deltas)
+- Metric change detection (different `loss` values detected in metric_deltas)
+- Weights change detection (different weight bytes → `weights_changed=True`)
+- Identical runs produce empty deltas and `weights_changed=False`
+- Fair-diff filtering removes preserved keys from config_deltas
+- REST API create-and-retrieve via FastAPI TestClient
+- REST API diff endpoint with config, metric, and weight changes
+- REST API list snapshots endpoint
 
 ## Benchmark Results
 
-Run `python -m benchmarks.synthetic_runs` for a sanity table. Expected output shape:
+Run the following for real numbers:
 
-```
-   Run      LR  Seed     Loss  Accuracy     F1         Hash
-----------------------------------------------------------
-     0  0.0010     0   0.5000    0.7000  0.6800  a1b2c3d4e5f6...
-     1  0.0015    13   0.4800    0.7300  0.7100  f6e5d4c3b2a1...
+```bash
+# Synthetic data sanity check
+python -m benchmarks.synthetic_runs
+
+# With timing
+python -m benchmarks.synthetic_runs --benchmark -n 10
+
+# pytest benchmarks (outputs bench.json)
+pytest tests/test_benchmark.py --benchmark-json=bench.json
 ```
 
-Run `python -m benchmarks.synthetic_runs --benchmark -n 10` for throughput. Scale down honestly — these are synthetic runs with small arrays (1000 samples, 20 features).
+In-process benchmarks included in `test_benchmark.py`:
+- **Snapshot throughput**: 100 captures of ~800-byte weights in a loop
+- **Diff computation**: 50 diffs between two pre-built snapshots
+
+Scale: synthetic runs use 1000 samples / 20 features. Real workloads will differ.
 
 ## Limitations
 
